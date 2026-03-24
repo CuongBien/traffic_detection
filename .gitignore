@@ -1,0 +1,44 @@
+# Python cache / build
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Training outputs and logs
+runs/
+**/events.out.tfevents*
+
+# Model artifacts
+*.pt
+*.onnx
+*.engine
+*.ckpt
+
+# Large media files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Dataset artifacts (local only)
+datasets/
+VisDrone_/
+
+# Optional notebooks checkpoints
+.ipynb_checkpoints/

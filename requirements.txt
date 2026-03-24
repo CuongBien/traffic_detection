@@ -1,0 +1,13 @@
+# Core ML / vision
+ultralytics
+opencv-python
+numpy
+pandas
+
+# Plotting & analysis (evaluate.py)
+matplotlib
+seaborn
+tqdm
+
+# Optional: used elsewhere in project
+supervision

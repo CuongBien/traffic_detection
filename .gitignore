@@ -1,44 +1,109 @@
-# Python cache / build
+# ==========================================
+# Python Cache & Build Artifacts
+# ==========================================
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
+*$py.class
 *.so
+*.pyd
+*.pyo
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+build/
+dist/
+*.egg-info/
 
-# Virtual environments
+# ==========================================
+# Virtual Environments
+# ==========================================
 .venv/
 venv/
 env/
+ENV/
+env.bak/
+venv.bak/
 
-# IDE / OS
+# ==========================================
+# Environment Variables & Sensitive Credentials
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+credentials.json
+client_secret*.json
+
+# ==========================================
+# IDE & Operating System Files
+# ==========================================
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+.vs/
+*.swp
+*.swo
 
-# Training outputs and logs
-runs/
-**/events.out.tfevents*
-
-# Model artifacts
+# ==========================================
+# Machine Learning Model Weight Artifacts
+# ==========================================
 *.pt
+*.pth
 *.onnx
 *.engine
 *.ckpt
+*.weights
+*.tflite
+*.pb
+*.h5
+*.bin
+*.safetensors
+*.blob
+*.onnx.svg
+models/*.pt
+models/*.onnx
 
-# Large media files
+# ==========================================
+# Datasets (Local storage only)
+# ==========================================
+datasets/
+VisDrone_/
+data/
+dataset/
+*.zip
+*.tar
+*.gz
+*.7z
+*.rar
+
+# ==========================================
+# Large Media Files
+# ==========================================
 *.mp4
 *.avi
 *.mov
 *.mkv
 *.webm
+*.flv
+*.wmv
 
-# Dataset artifacts (local only)
-datasets/
-VisDrone_/
+# ==========================================
+# Training Outputs, Logs & Temporary Files
+# ==========================================
+runs/
+runs_*/
+runs_video/
+runs_work/
+tmp/
+temp/
+logs/
+*.log
+**/events.out.tfevents*
 
-# Optional notebooks checkpoints
+# ==========================================
+# Jupyter Notebook Checkpoints
+# ==========================================
 .ipynb_checkpoints/

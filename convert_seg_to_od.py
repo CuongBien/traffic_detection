@@ -20,13 +20,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dataset-dir",
         type=Path,
-        default=Path("datasets/My First Project.yolov8"),
+        default=Path("datasets/America.yolov8"),
         help="Path to dataset root, e.g. datasets/My First Project.yolov8",
     )
     parser.add_argument(
         "--splits",
         nargs="+",
-        default=["train"],
+        default=["test"],
         help="Splits to process.",
     )
     parser.add_argument(

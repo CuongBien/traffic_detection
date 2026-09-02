@@ -11,7 +11,7 @@ import cv2
 # Project root = folder containing this script (works on Linux and Windows)
 _PROJECT_ROOT: Path = Path(__file__).resolve().parent
 # Same dataset root as filter_remap_labels.py default: --base datasets/VisDrone_/labels
-_DATASET_ROOT: Path = _PROJECT_ROOT / "datasets" / "My First Project.yolov8"
+_DATASET_ROOT: Path = _PROJECT_ROOT / "datasets" / "Work3.yolov8"
 _SPLIT: str = "train"
 IMAGE_DIR: str = ""
 LABEL_DIR: str = ""
@@ -187,6 +187,24 @@ def wait_key_ex(delay_ms: int) -> int:
     return int(cv2.waitKey(delay_ms))
 
 
+def fit_image_to_window(img: Any, max_w: int, max_h: int) -> tuple[Any, int, int]:
+    h, w = img.shape[:2]
+    scale_w = max_w / max(w, 1)
+    scale_h = max_h / max(h, 1)
+    scale = min(scale_w, scale_h)
+    # Prevent creating a zero-size frame.
+    if scale <= 0:
+        return img, w, h
+
+    disp_w = max(1, int(w * scale))
+    disp_h = max(1, int(h * scale))
+    if disp_w == w and disp_h == h:
+        return img, w, h
+
+    interp = cv2.INTER_LINEAR if scale >= 1.0 else cv2.INTER_AREA
+    return cv2.resize(img, (disp_w, disp_h), interpolation=interp), disp_w, disp_h
+
+
 def is_key_down_arrow(key: int) -> bool:
     # Linux GTK (waitKeyEx); add other backends if needed
     return key in (65364, 2621440 + 84)
@@ -216,6 +234,8 @@ def draw_scene(
     draw_class: int,
 ) -> Any:
     img = base_img.copy()
+    # Use a semi-transparent fill so boxes "pop" without losing image context.
+    box_fill_alpha: float = 0.35
     # Draw a compact color legend column (no text on bounding boxes).
     legend_x = 10
     legend_y = 40
@@ -239,14 +259,22 @@ def draw_scene(
         )
 
     if show_bboxes:
+        overlay = img.copy()
         for i, b in enumerate(boxes):
             cls_id = b["cls"]
             color = COLORS[cls_id % len(COLORS)]
             x1, y1, x2, y2 = _normalize_rect(b["x1"], b["y1"], b["x2"], b["y2"])
-            th = 4 if selected == i else 2
-            cv2.rectangle(img, (x1, y1), (x2, y2), color, th)
+            # Fill rectangle on overlay.
+            cv2.rectangle(overlay, (x1, y1), (x2, y2), color, -1)
+            # Draw a thin border for readability.
+            border_th: int = 2 if selected == i else 1
+            cv2.rectangle(img, (x1, y1), (x2, y2), color, border_th)
+            # For selected box, add an extra white edge.
             if selected == i:
                 cv2.rectangle(img, (x1 - 1, y1 - 1), (x2 + 1, y2 + 1), (255, 255, 255), 1)
+
+        # Blend overlay into image once (not per-box).
+        img = cv2.addWeighted(overlay, box_fill_alpha, img, 1.0 - box_fill_alpha, 0.0)
     if preview is not None:
         px1, py1, px2, py2 = _normalize_rect(*preview)
         pc = COLORS[draw_class % len(COLORS)]
@@ -354,6 +382,10 @@ def main() -> None:
     print("---")
 
     cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
+    cv2.resizeWindow(WINDOW_NAME, 1280, 860)
+    max_display_width = 1280
+    max_display_height = 860
+
 
     state: dict[str, Any] = {
         "iw": 1,
@@ -373,8 +405,6 @@ def main() -> None:
 
     idx = 0
     show_bboxes = True
-    max_display_height = 800
-
     while 0 <= idx < len(image_paths):
         img_path = image_paths[idx]
         img_name = os.path.basename(img_path)
@@ -408,15 +438,11 @@ def main() -> None:
                 state["preview"],
                 int(state["draw_class"]),
             )
-            if h > max_display_height:
-                scale = max_display_height / h
-                disp_h = max_display_height
-                disp_w = int(w * scale)
-                display_img = cv2.resize(img, (disp_w, disp_h))
-            else:
-                disp_w = w
-                disp_h = h
-                display_img = img
+            display_img, disp_w, disp_h = fit_image_to_window(
+                img,
+                max_display_width,
+                max_display_height,
+            )
             state["disp_w"] = disp_w
             state["disp_h"] = disp_h
 
